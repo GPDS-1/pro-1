@@ -1,0 +1,52 @@
+# pro-1 Cafetería. El proxy nginx quita el prefijo /pro-1-api/, así que la API
+# vive en la raíz del contenedor (GET /health, POST /auth/login, ...).
+server:
+  port: 8080
+  forward-headers-strategy: framework
+
+spring:
+  application:
+    name: cafeteria-api
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://mysql:3306/pro1_db}
+    username: ${SPRING_DATASOURCE_USERNAME:pro1}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  jackson:
+    time-zone: America/Mexico_City
+
+management:
+  endpoints.web.exposure.include: health
+  endpoint.health.probes.enabled: true
+
+cafeteria:
+  jwt:
+    # Mínimo 32 caracteres. En el servidor viene de Jenkins Credentials.
+    secret: ${JWT_SECRET:cambia-este-secreto-de-desarrollo-de-32-caracteres-o-mas}
+    expiration-minutes: ${JWT_EXPIRATION_MINUTES:480}
+  seed:
+    # Crea un gerente inicial si la tabla de usuarios está vacía.
+    admin-username: ${ADMIN_USERNAME:gerente}
+    admin-password: ${ADMIN_PASSWORD:gerente123}
+    demo-data: ${SEED_DEMO_DATA:true}
+  integracion:
+    # URL pública de esta API: se manda como callbackUrl a Tienda y Repartidores.
+    public-base-url: ${PUBLIC_BASE_URL:https://davidreds.duckdns.org/pro-1-api}
+    # Llave que Tienda y Repartidores deben mandar en X-API-KEY al llamarnos.
+    api-key-entrante: ${INBOUND_API_KEY:dev-inbound-key}
+    timeout-ms: ${INTEGRACION_TIMEOUT_MS:5000}
+    reintento-ms: ${INTEGRACION_REINTENTO_MS:120000}
+    tienda:
+      base-url: ${TIENDA_BASE_URL:https://davidreds.duckdns.org/pro-3-api}
+      api-key: ${TIENDA_API_KEY:}
+    repartidores:
+      base-url: ${REPARTIDORES_BASE_URL:https://davidreds.duckdns.org/pro-2-api}
+      api-key: ${REPARTIDORES_API_KEY:}
+    cafeteria:
+      nombre: ${CAFETERIA_NOMBRE:Cafetería UTEZ}
+      direccion: ${CAFETERIA_DIRECCION:Cafetería central, UTEZ}

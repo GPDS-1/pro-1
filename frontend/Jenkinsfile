@@ -1,0 +1,30 @@
+// Job: pro1-frontend  ·  Script Path: frontend/Jenkinsfile
+pipeline {
+  agent any
+  options {
+    disableConcurrentBuilds()
+    timeout(time: 15, unit: 'MINUTES')
+  }
+  stages {
+    stage('Build & Deploy') {
+      // changeset no existe en el primer build ni en "Build Now": por eso también corre si lo lanzó un usuario.
+      when {
+        anyOf {
+          changeset 'frontend/**'
+          triggeredBy 'UserIdCause'
+        }
+      }
+      steps {
+        sh 'docker network create pro1-net || true'
+        sh 'docker network connect pro1-net nginx || true'
+        sh 'docker compose build pro1-front'
+        sh 'docker compose up -d pro1-front'
+        sh 'sh nginx/deploy-routes.sh'
+        sh 'curl -fsS --retry 10 --retry-delay 3 --retry-all-errors -o /dev/null https://davidreds.duckdns.org/pro-1/'
+      }
+    }
+  }
+  post {
+    always { sh 'docker image prune -f || true' }
+  }
+}

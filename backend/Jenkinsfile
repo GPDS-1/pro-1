@@ -1,0 +1,55 @@
+// Job: pro1-backend  ·  Script Path: backend/Jenkinsfile
+pipeline {
+  agent any
+  options {
+    disableConcurrentBuilds()
+    timeout(time: 20, unit: 'MINUTES')
+  }
+  environment {
+    // Jenkins > Manage Jenkins > Credentials (tipo "Secret text"). Nunca en el repo.
+    DB_PASS              = credentials('pro1-db-pass')
+    JWT_SECRET           = credentials('pro1-jwt-secret')
+    INBOUND_API_KEY      = credentials('pro1-inbound-api-key')     // la que nos mandan Tienda y Repartidores
+    TIENDA_API_KEY       = credentials('pro1-tienda-api-key')      // la que nos dio la Tienda
+    REPARTIDORES_API_KEY = credentials('pro1-repartidores-api-key') // la que nos dio Repartidores
+  }
+  stages {
+    stage('Build & Deploy') {
+      // changeset no existe en el primer build ni en "Build Now": por eso también corre si lo lanzó un usuario.
+      when {
+        anyOf {
+          changeset 'backend/**'
+          changeset 'nginx/**'
+          changeset 'docker-compose.yml'
+          triggeredBy 'UserIdCause'
+        }
+      }
+      steps {
+        sh 'docker network create pro1-net || true'
+        sh 'docker network connect pro1-net mysql || true'
+        sh 'docker network connect pro1-net nginx || true'
+        sh 'docker compose build pro1-api'
+        sh 'docker compose up -d pro1-api'
+        sh 'sh nginx/deploy-routes.sh'
+      }
+    }
+    stage('Health check') {
+      when {
+        anyOf {
+          changeset 'backend/**'
+          changeset 'nginx/**'
+          changeset 'docker-compose.yml'
+          triggeredBy 'UserIdCause'
+        }
+      }
+      steps {
+        // Spring tarda ~30 s en arrancar con 256 MB
+        sh 'curl -fsS --retry 20 --retry-delay 5 --retry-all-errors https://davidreds.duckdns.org/pro-1-api/health'
+      }
+    }
+  }
+  post {
+    failure { sh 'docker logs --tail 80 pro1-api || true' }
+    always  { sh 'docker image prune -f || true' }
+  }
+}

@@ -1,0 +1,40 @@
+# pro-1 Cafetería. Requiere la infra compartida (infra/) levantada: contenedores mysql y nginx.
+# "name" fija el proyecto: los jobs de Jenkins corren en carpetas distintas y sin esto
+# cada uno crearía su propio proyecto de compose.
+# Las variables usan ":-" (no ":?") porque el job del frontend también lee este archivo
+# y no tiene los secretos del backend.
+name: pro1
+
+services:
+  pro1-api:
+    build: ./backend
+    image: pro1-api:latest
+    container_name: pro1-api
+    restart: unless-stopped
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/pro1_db?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: pro1
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASS:-}
+      JAVA_TOOL_OPTIONS: -Xmx256m
+      JWT_SECRET: ${JWT_SECRET:-}
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
+      PUBLIC_BASE_URL: https://davidreds.duckdns.org/pro-1-api
+      INBOUND_API_KEY: ${INBOUND_API_KEY:-}
+      TIENDA_BASE_URL: https://davidreds.duckdns.org/pro-3-api
+      TIENDA_API_KEY: ${TIENDA_API_KEY:-}
+      REPARTIDORES_BASE_URL: https://davidreds.duckdns.org/pro-2-api
+      REPARTIDORES_API_KEY: ${REPARTIDORES_API_KEY:-}
+    # Si las llamadas a https://davidreds.duckdns.org desde el contenedor no salen
+    # (hairpin NAT), descomenta esto para que vayan directo al nginx del host:
+    # extra_hosts: ["davidreds.duckdns.org:host-gateway"]
+    networks: [pro1-net]
+
+  pro1-front:
+    build: ./frontend
+    image: pro1-front:latest
+    container_name: pro1-front
+    restart: unless-stopped
+    networks: [pro1-net]
+
+networks:
+  pro1-net: { external: true }

@@ -1,0 +1,13 @@
+# Perfil local: mvn spring-boot:run -Dspring-boot.run.profiles=dev
+# Base en memoria H2, sin necesidad de MySQL.
+spring:
+  datasource:
+    url: jdbc:h2:mem:pro1_db;MODE=MySQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+cafeteria:
+  integracion:
+    public-base-url: http://localhost:8080
