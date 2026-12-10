@@ -44,7 +44,7 @@ pipeline {
       }
       steps {
         // Spring tarda ~30 s en arrancar con 256 MB
-        sh 'curl -fsS --retry 20 --retry-delay 5 --retry-all-errors https://davidreds.duckdns.org/pro-1-api/health'
+        sh 'curl -fsS --retry 20 --retry-delay 5 --retry-all-errors https://juanma021.duckdns.org/pro-1-api/health'
       }
     }
   }

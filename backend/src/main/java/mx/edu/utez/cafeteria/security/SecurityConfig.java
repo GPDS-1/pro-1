@@ -19,7 +19,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 
 /**
  * Roles: GERENTE (todo) y CAJERO (punto de venta). SISTEMA = Tienda/Repartidores vía API key.
- * El navegador llama en el mismo dominio (davidreds.duckdns.org), así que no hace falta CORS.
+ * El navegador llama en el mismo dominio (juanma021.duckdns.org), así que no hace falta CORS.
  */
 @Configuration
 @EnableMethodSecurity

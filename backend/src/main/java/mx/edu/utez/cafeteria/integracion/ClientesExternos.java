@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
 /**
- * Llamadas HTTP a Tienda y Repartidores por la URL pública (https://davidreds.duckdns.org/pro-N-api/...),
+ * Llamadas HTTP a Tienda y Repartidores por la URL pública (https://juanma021.duckdns.org/pro-N-api/...),
  * con X-API-KEY y timeouts cortos para que la Cafetería nunca se quede colgada.
  */
 @Component

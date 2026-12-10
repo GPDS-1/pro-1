@@ -18,15 +18,15 @@ services:
       JAVA_TOOL_OPTIONS: -Xmx256m
       JWT_SECRET: ${JWT_SECRET:-}
       SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
-      PUBLIC_BASE_URL: https://davidreds.duckdns.org/pro-1-api
+      PUBLIC_BASE_URL: https://juanma021.duckdns.org/pro-1-api
       INBOUND_API_KEY: ${INBOUND_API_KEY:-}
-      TIENDA_BASE_URL: https://davidreds.duckdns.org/pro-3-api
+      TIENDA_BASE_URL: https://juanma021.duckdns.org/pro-3-api
       TIENDA_API_KEY: ${TIENDA_API_KEY:-}
-      REPARTIDORES_BASE_URL: https://davidreds.duckdns.org/pro-2-api
+      REPARTIDORES_BASE_URL: https://juanma021.duckdns.org/pro-2-api
       REPARTIDORES_API_KEY: ${REPARTIDORES_API_KEY:-}
-    # Si las llamadas a https://davidreds.duckdns.org desde el contenedor no salen
-    # (hairpin NAT), descomenta esto para que vayan directo al nginx del host:
-    # extra_hosts: ["davidreds.duckdns.org:host-gateway"]
+    # Las llamadas a https://juanma021.duckdns.org (Tienda, Repartidores) van directo
+    # al nginx del host, sin salir a internet (evita el problema de hairpin NAT).
+    extra_hosts: ["juanma021.duckdns.org:host-gateway"]
     networks: [pro1-net]
 
   pro1-front:

@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.*;
 
 /**
  * Endpoints para OTROS SISTEMAS (protegidos con X-API-KEY, ver ApiKeyFilter).
- * Públicamente: https://davidreds.duckdns.org/pro-1-api/integraciones/...
+ * Públicamente: https://juanma021.duckdns.org/pro-1-api/integraciones/...
  */
 @RestController
 @RequestMapping("/integraciones")

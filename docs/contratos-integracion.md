@@ -4,7 +4,7 @@ Este documento es para los equipos de **pro-2 Repartidores** y **pro-3 Tienda**.
 
 Reglas generales:
 
-- Todas las llamadas entre sistemas van por la URL pública `https://davidreds.duckdns.org/pro-N-api/...`.
+- Todas las llamadas entre sistemas van por la URL pública `https://juanma021.duckdns.org/pro-N-api/...`.
 - Autenticación con el header `X-API-KEY`. Cada sistema **emite** su propia llave y se la da al que lo va a llamar.
 - JSON en UTF-8. Las fechas van en ISO-8601 (`2026-12-08T18:30:00Z`).
 - Los estados van en MAYÚSCULAS con guion bajo (`EN_CAMINO`).
@@ -21,7 +21,7 @@ Reglas generales:
 Para probar su llave contra la Cafetería:
 
 ```bash
-curl -H "X-API-KEY: <llave>" https://davidreds.duckdns.org/pro-1-api/integraciones/ping
+curl -H "X-API-KEY: <llave>" https://juanma021.duckdns.org/pro-1-api/integraciones/ping
 # {"ok":true,"sistema":"pro-1 cafeteria"}
 ```
 
@@ -38,15 +38,15 @@ Con esa referencia la Cafetería sabe a qué registro aplicar cada webhook.
 
 ## 1. Cafetería → Tienda: pedido de insumos
 
-`POST https://davidreds.duckdns.org/pro-3-api/integraciones/pedidos`
+`POST https://juanma021.duckdns.org/pro-3-api/integraciones/pedidos`
 
 ```json
 {
   "referenciaCliente": "CAF-PEDIDO-15",
   "cliente": "Cafetería UTEZ",
   "direccionEntrega": "Cafetería central, UTEZ",
-  "callbackUrl": "https://davidreds.duckdns.org/pro-1-api/integraciones/pedidos",
-  "callbackEntregasUrl": "https://davidreds.duckdns.org/pro-1-api/integraciones/entregas",
+  "callbackUrl": "https://juanma021.duckdns.org/pro-1-api/integraciones/pedidos",
+  "callbackEntregasUrl": "https://juanma021.duckdns.org/pro-1-api/integraciones/entregas",
   "notas": "urgente",
   "productos": [
     { "sku": "CAFE-GRANO-1KG", "cantidad": 5 },
@@ -76,7 +76,7 @@ Así, cuando el repartidor marque "entregado", Repartidores avisa **directamente
 
 ## 2. Cafetería → Tienda: catálogo (lectura)
 
-`GET https://davidreds.duckdns.org/pro-3-api/integraciones/catalogo`
+`GET https://juanma021.duckdns.org/pro-3-api/integraciones/catalogo`
 
 ```json
 [
@@ -88,7 +88,7 @@ El gerente lo usa para capturar el SKU de cada insumo.
 
 ## 3. Tienda → Cafetería: cambio de estado de un pedido (webhook)
 
-`POST https://davidreds.duckdns.org/pro-1-api/integraciones/pedidos` con `X-API-KEY: <llave de la Cafetería>`
+`POST https://juanma021.duckdns.org/pro-1-api/integraciones/pedidos` con `X-API-KEY: <llave de la Cafetería>`
 
 ```json
 {
@@ -111,7 +111,7 @@ El gerente lo usa para capturar el SKU de cada insumo.
 
 ## 4. Cafetería → Repartidores: solicitar entrega de comida
 
-`POST https://davidreds.duckdns.org/pro-2-api/integraciones/entregas`
+`POST https://juanma021.duckdns.org/pro-2-api/integraciones/entregas`
 
 ```json
 {
@@ -126,7 +126,7 @@ El gerente lo usa para capturar el SKU de cada insumo.
     { "descripcion": "Café con leche", "cantidad": 2 },
     { "descripcion": "Sándwich de jamón y queso", "cantidad": 1 }
   ],
-  "callbackUrl": "https://davidreds.duckdns.org/pro-1-api/integraciones/entregas"
+  "callbackUrl": "https://juanma021.duckdns.org/pro-1-api/integraciones/entregas"
 }
 ```
 
@@ -140,7 +140,7 @@ Aplica la misma idempotencia: la misma `referenciaExterna` no debe crear dos ent
 
 ## 5. Repartidores → Cafetería: cambio de estado de una entrega (webhook)
 
-`POST {callbackUrl}`, es decir `https://davidreds.duckdns.org/pro-1-api/integraciones/entregas`, con `X-API-KEY: <llave de la Cafetería>`
+`POST {callbackUrl}`, es decir `https://juanma021.duckdns.org/pro-1-api/integraciones/entregas`, con `X-API-KEY: <llave de la Cafetería>`
 
 ```json
 {

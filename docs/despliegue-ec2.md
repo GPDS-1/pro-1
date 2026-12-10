@@ -42,7 +42,7 @@ docker compose ps
 ```
 
 - `infra/mysql/init.sh` crea `pro1_db`, `pro2_db` y `pro3_db`, cada una con su usuario. Solo corre la primera vez, con el volumen vacío. Pásale a cada equipo **su** contraseña.
-- Para comprobar: `curl -I https://davidreds.duckdns.org/` responde 200 con la página índice.
+- Para comprobar: `curl -I https://juanma021.duckdns.org/` responde 200 con la página índice.
 
 ## 3. Jenkins en `/jenkins/`
 
@@ -56,7 +56,7 @@ sudo systemctl daemon-reload && sudo systemctl restart jenkins
 sudo usermod -aG docker jenkins && sudo systemctl restart jenkins
 ```
 
-Después, en *Manage Jenkins → System*, pon la **Jenkins URL** `https://davidreds.duckdns.org/jenkins/`.
+Después, en *Manage Jenkins → System*, pon la **Jenkins URL** `https://juanma021.duckdns.org/jenkins/`.
 
 ## 4. Credenciales en Jenkins (tipo "Secret text")
 
@@ -79,18 +79,18 @@ Crea dos jobs de tipo **Pipeline → Pipeline script from SCM**:
 | `pro1-backend` | `https://github.com/GPDS-1/pro-1.git` (rama `main`) | `backend/Jenkinsfile` |
 | `pro1-frontend` | el mismo | `frontend/Jenkinsfile` |
 
-En ambos activa *GitHub hook trigger for GITScm polling*. En GitHub, ve a *Settings → Webhooks* y agrega `https://davidreds.duckdns.org/jenkins/github-webhook/` (content type `application/json`).
+En ambos activa *GitHub hook trigger for GITScm polling*. En GitHub, ve a *Settings → Webhooks* y agrega `https://juanma021.duckdns.org/jenkins/github-webhook/` (content type `application/json`).
 
 La primera vez lanza cada job con **Build Now**. `changeset` no detecta cambios en el primer build, por eso los Jenkinsfile también corren cuando los dispara un usuario.
 
 ## 6. Verificar
 
 ```bash
-curl https://davidreds.duckdns.org/pro-1-api/health     # {"status":"UP",...}
-curl -I https://davidreds.duckdns.org/pro-1/            # 200
+curl https://juanma021.duckdns.org/pro-1-api/health     # {"status":"UP",...}
+curl -I https://juanma021.duckdns.org/pro-1/            # 200
 ```
 
-Entra a `https://davidreds.duckdns.org/pro-1/` con `gerente` / `gerente123`. **Cambia esa contraseña** en *Usuarios*. Para que no se cargue el menú de ejemplo, agrega `SEED_DEMO_DATA=false` en el entorno del job antes del primer arranque.
+Entra a `https://juanma021.duckdns.org/pro-1/` con `gerente` / `gerente123`. **Cambia esa contraseña** en *Usuarios*. Para que no se cargue el menú de ejemplo, agrega `SEED_DEMO_DATA=false` en el entorno del job antes del primer arranque.
 
 ## Problemas comunes
 

@@ -36,16 +36,16 @@ cafeteria:
     demo-data: ${SEED_DEMO_DATA:true}
   integracion:
     # URL pública de esta API: se manda como callbackUrl a Tienda y Repartidores.
-    public-base-url: ${PUBLIC_BASE_URL:https://davidreds.duckdns.org/pro-1-api}
+    public-base-url: ${PUBLIC_BASE_URL:https://juanma021.duckdns.org/pro-1-api}
     # Llave que Tienda y Repartidores deben mandar en X-API-KEY al llamarnos.
     api-key-entrante: ${INBOUND_API_KEY:dev-inbound-key}
     timeout-ms: ${INTEGRACION_TIMEOUT_MS:5000}
     reintento-ms: ${INTEGRACION_REINTENTO_MS:120000}
     tienda:
-      base-url: ${TIENDA_BASE_URL:https://davidreds.duckdns.org/pro-3-api}
+      base-url: ${TIENDA_BASE_URL:https://juanma021.duckdns.org/pro-3-api}
       api-key: ${TIENDA_API_KEY:}
     repartidores:
-      base-url: ${REPARTIDORES_BASE_URL:https://davidreds.duckdns.org/pro-2-api}
+      base-url: ${REPARTIDORES_BASE_URL:https://juanma021.duckdns.org/pro-2-api}
       api-key: ${REPARTIDORES_API_KEY:}
     cafeteria:
       nombre: ${CAFETERIA_NOMBRE:Cafetería UTEZ}

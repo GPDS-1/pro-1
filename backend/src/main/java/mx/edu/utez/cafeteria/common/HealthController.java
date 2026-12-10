@@ -5,7 +5,7 @@ import java.util.Map;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Público: https://davidreds.duckdns.org/pro-1-api/health */
+/** Público: https://juanma021.duckdns.org/pro-1-api/health */
 @RestController
 public class HealthController {
     @GetMapping("/health")

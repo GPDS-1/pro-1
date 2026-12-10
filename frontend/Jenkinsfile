@@ -20,7 +20,7 @@ pipeline {
         sh 'docker compose build pro1-front'
         sh 'docker compose up -d pro1-front'
         sh 'sh nginx/deploy-routes.sh'
-        sh 'curl -fsS --retry 10 --retry-delay 3 --retry-all-errors -o /dev/null https://davidreds.duckdns.org/pro-1/'
+        sh 'curl -fsS --retry 10 --retry-delay 3 --retry-all-errors -o /dev/null https://juanma021.duckdns.org/pro-1/'
       }
     }
   }

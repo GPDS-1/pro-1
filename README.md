@@ -15,8 +15,8 @@ Es uno de tres proyectos independientes que se conectan por API:
        (5) la Cafetería también pide entregas de comida a oficinas
 ```
 
-- **URL:** https://davidreds.duckdns.org/pro-1/
-- **API:** https://davidreds.duckdns.org/pro-1-api/ (salud: `/pro-1-api/health`)
+- **URL:** https://juanma021.duckdns.org/pro-1/
+- **API:** https://juanma021.duckdns.org/pro-1-api/ (salud: `/pro-1-api/health`)
 - **Stack:** Spring Boot 3.5 (Java 21) + MySQL 8, y React 19 + Vite.
 
 ## Qué hace
