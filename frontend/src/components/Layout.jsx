@@ -1,15 +1,24 @@
 import { NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { etiqueta } from '../utils'
+import {
+  IconoRecibo,
+  IconoLista,
+  IconoCafe,
+  IconoCaja,
+  IconoCamion,
+  IconoGrafica,
+  IconoUsuario,
+} from './Iconos'
 
 const MENU = [
-  { to: '/venta', texto: 'Punto de venta', icono: '🧾' },
-  { to: '/ventas', texto: 'Ventas y entregas', icono: '📋' },
-  { to: '/menu', texto: 'Menú', icono: '☕', gerente: true },
-  { to: '/inventario', texto: 'Inventario', icono: '📦', gerente: true },
-  { to: '/pedidos', texto: 'Pedidos a Tienda', icono: '🚚', gerente: true },
-  { to: '/reportes', texto: 'Reportes', icono: '📈', gerente: true },
-  { to: '/usuarios', texto: 'Usuarios', icono: '👤', gerente: true },
+  { to: '/venta', texto: 'Punto de venta', Icono: IconoRecibo },
+  { to: '/ventas', texto: 'Ventas y entregas', Icono: IconoLista },
+  { to: '/menu', texto: 'Menú', Icono: IconoCafe, gerente: true },
+  { to: '/inventario', texto: 'Inventario', Icono: IconoCaja, gerente: true },
+  { to: '/pedidos', texto: 'Pedidos a Tienda', Icono: IconoCamion, gerente: true },
+  { to: '/reportes', texto: 'Reportes', Icono: IconoGrafica, gerente: true },
+  { to: '/usuarios', texto: 'Usuarios', Icono: IconoUsuario, gerente: true },
 ]
 
 export default function Layout() {
@@ -27,7 +36,8 @@ export default function Layout() {
         <nav>
           {MENU.filter((m) => !m.gerente || esGerente).map((m) => (
             <NavLink key={m.to} to={m.to} className={({ isActive }) => (isActive ? 'activo' : '')}>
-              <span aria-hidden="true">{m.icono}</span> {m.texto}
+              <m.Icono className="icono-menu" />
+              <span>{m.texto}</span>
             </NavLink>
           ))}
         </nav>
