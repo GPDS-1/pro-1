@@ -1,5 +1,5 @@
 // Job: pro1-frontend-test  ·  Rama: */test  ·  Script Path: frontend/Jenkinsfile.test
-// Despliega el ambiente TEST: https://test.juanma021.duckdns.org/pro-1/
+// Despliega el ambiente TEST: https://juanma021.duckdns.org/test/pro-1/
 pipeline {
   agent any
   options {
@@ -13,7 +13,7 @@ pipeline {
         sh 'docker network connect pro1-net nginx || true'
         sh 'docker compose -f docker-compose.test.yml build pro1-front-test'
         sh 'docker compose -f docker-compose.test.yml up -d pro1-front-test'
-        sh 'curl -fsS --retry 10 --retry-delay 3 --retry-all-errors -o /dev/null https://test.juanma021.duckdns.org/pro-1/'
+        sh 'curl -fsS --retry 10 --retry-delay 3 --retry-all-errors -o /dev/null https://juanma021.duckdns.org/test/pro-1/'
       }
     }
   }
