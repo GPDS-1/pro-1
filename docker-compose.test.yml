@@ -1,7 +1,4 @@
-# pro-1 Cafetería — ambiente TEST (rama "test").
-# Mismo código que prod, pero con otros contenedores, otra base de datos y otra URL:
-#   https://juanma021.duckdns.org/test/pro-1/
-# Prod sigue en docker-compose.yml (rama "main").
+# pro-1 Cafetería — ambiente TEST (rama "test"). Requiere mysql y nginx levantados.
 name: pro1-test
 
 services:
@@ -10,17 +7,13 @@ services:
     image: pro1-api:test
     container_name: pro1-api-test
     restart: unless-stopped
-    # Solo para depurar desde el servidor (curl http://127.0.0.1:28081/health); no se ve desde internet
-    ports: ["127.0.0.1:28081:8080"]
-    # Las integraciones apuntan a /test/pro-2-api y /test/pro-3-api (aún no existen): así test
-    # NUNCA crea pedidos ni entregas reales en prod. Quedan "pendientes de envío".
     environment:
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/pro1_db_test?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/pro1_db?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC
       SPRING_DATASOURCE_USERNAME: pro1
       SPRING_DATASOURCE_PASSWORD: ${DB_PASS:-}
       JAVA_TOOL_OPTIONS: -Xmx256m
       JWT_SECRET: ${JWT_SECRET:-}
-      SEED_DEMO_DATA: "true"
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
       PUBLIC_BASE_URL: https://juanma021.duckdns.org/test/pro-1-api
       INBOUND_API_KEY: ${INBOUND_API_KEY:-}
       TIENDA_BASE_URL: https://juanma021.duckdns.org/test/pro-3-api
@@ -31,12 +24,7 @@ services:
     networks: [pro1-net]
 
   pro1-front-test:
-    build:
-      context: ./frontend
-      args:
-        VITE_BASE: /test/pro-1/
-        VITE_API_BASE: /test/pro-1-api
-        VITE_TOKEN_KEY: pro1.token.test
+    build: ./frontend
     image: pro1-front:test
     container_name: pro1-front-test
     restart: unless-stopped
