@@ -118,3 +118,5 @@ El detalle del JSON entre sistemas está en [docs/contratos-integracion.md](docs
 | `ADMIN_USERNAME`, `ADMIN_PASSWORD` | primer gerente |
 
 En el servidor los secretos vienen de Jenkins Credentials. Ver [docs/despliegue-ec2.md](docs/despliegue-ec2.md).
+
+<!-- Prueba de despliegue automático (webhook -> Jenkins), 2026-12-11 -->
