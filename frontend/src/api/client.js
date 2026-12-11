@@ -1,6 +1,7 @@
 // Cliente HTTP de la Cafetería. La API está en el mismo dominio: /pro-1-api/...
-const API_BASE = import.meta.env.VITE_API_BASE ?? '/pro-1-api'
-const TOKEN_KEY = 'pro1.token'
+const API_BASE = import.meta.env.VITE_API_BASE || '/pro-1-api'
+// En test se usa otra llave para no mezclar la sesión con prod (mismo dominio = mismo localStorage)
+const TOKEN_KEY = import.meta.env.VITE_TOKEN_KEY || 'pro1.token'
 
 export const tokenStore = {
   get: () => localStorage.getItem(TOKEN_KEY),
