@@ -24,7 +24,11 @@ services:
     networks: [pro1-net]
 
   pro1-front-test:
-    build: ./frontend
+    build:
+      context: ./frontend
+      args:
+        VITE_BASE: /test/pro-1/
+        VITE_API_BASE: /test/pro-1-api
     image: pro1-front:test
     container_name: pro1-front-test
     restart: unless-stopped
