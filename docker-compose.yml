@@ -1,15 +1,11 @@
-# pro-1 Cafetería. Requiere la infra compartida (infra/) levantada: contenedores mysql y nginx.
-# "name" fija el proyecto: los jobs de Jenkins corren en carpetas distintas y sin esto
-# cada uno crearía su propio proyecto de compose.
-# Las variables usan ":-" (no ":?") porque el job del frontend también lee este archivo
-# y no tiene los secretos del backend.
-name: pro1
+# pro-1 Cafetería — ambiente TEST (rama "test"). Requiere mysql y nginx levantados.
+name: pro1-test
 
 services:
-  pro1-api:
+  pro1-api-test:
     build: ./backend
-    image: pro1-api:latest
-    container_name: pro1-api
+    image: pro1-api:test
+    container_name: pro1-api-test
     restart: unless-stopped
     environment:
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/pro1_db?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC
@@ -18,21 +14,19 @@ services:
       JAVA_TOOL_OPTIONS: -Xmx256m
       JWT_SECRET: ${JWT_SECRET:-}
       SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
-      PUBLIC_BASE_URL: https://juanma021.duckdns.org/pro-1-api
+      PUBLIC_BASE_URL: https://juanma021.duckdns.org/test/pro-1-api
       INBOUND_API_KEY: ${INBOUND_API_KEY:-}
-      TIENDA_BASE_URL: https://juanma021.duckdns.org/pro-3-api
+      TIENDA_BASE_URL: https://juanma021.duckdns.org/test/pro-3-api
       TIENDA_API_KEY: ${TIENDA_API_KEY:-}
-      REPARTIDORES_BASE_URL: https://juanma021.duckdns.org/pro-2-api
+      REPARTIDORES_BASE_URL: https://juanma021.duckdns.org/test/pro-2-api
       REPARTIDORES_API_KEY: ${REPARTIDORES_API_KEY:-}
-    # Las llamadas a https://juanma021.duckdns.org (Tienda, Repartidores) van directo
-    # al nginx del host, sin salir a internet (evita el problema de hairpin NAT).
     extra_hosts: ["juanma021.duckdns.org:host-gateway"]
     networks: [pro1-net]
 
-  pro1-front:
+  pro1-front-test:
     build: ./frontend
-    image: pro1-front:latest
-    container_name: pro1-front
+    image: pro1-front:test
+    container_name: pro1-front-test
     restart: unless-stopped
     networks: [pro1-net]
 
