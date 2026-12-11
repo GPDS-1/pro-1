@@ -1,0 +1,36 @@
+// Job: pro1-backend-test  ·  Rama: */test  ·  Script Path: backend/Jenkinsfile.test
+// Despliega el ambiente TEST: https://test.juanma021.duckdns.org/pro-1-api/
+pipeline {
+  agent any
+  options {
+    disableConcurrentBuilds()
+    timeout(time: 20, unit: 'MINUTES')
+  }
+  environment {
+    DB_PASS              = credentials('pro1-db-pass')
+    JWT_SECRET           = credentials('pro1-jwt-secret')
+    INBOUND_API_KEY      = credentials('pro1-inbound-api-key')
+    TIENDA_API_KEY       = credentials('pro1-tienda-api-key')
+    REPARTIDORES_API_KEY = credentials('pro1-repartidores-api-key')
+  }
+  stages {
+    stage('Build & Deploy TEST') {
+      steps {
+        sh 'docker network create pro1-net || true'
+        sh 'docker network connect pro1-net mysql || true'
+        sh 'docker network connect pro1-net nginx || true'
+        sh 'docker compose -f docker-compose.test.yml build pro1-api-test'
+        sh 'docker compose -f docker-compose.test.yml up -d pro1-api-test'
+      }
+    }
+    stage('Health check TEST') {
+      steps {
+        sh 'curl -fsS --retry 20 --retry-delay 5 --retry-all-errors https://test.juanma021.duckdns.org/pro-1-api/health'
+      }
+    }
+  }
+  post {
+    failure { sh 'docker logs --tail 80 pro1-api-test || true' }
+    always  { sh 'docker image prune -f || true' }
+  }
+}
