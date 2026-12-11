@@ -27,7 +27,7 @@ export default function Login() {
       <form className="login-tarjeta" onSubmit={enviar}>
         <img src={`${import.meta.env.BASE_URL}cafe.svg`} alt="" width="56" height="56" />
         <h1>Cafetería</h1>
-        <p className="tenue">Inicia sesión para continuar</p>
+        <p className="tenue">Inicia sesión :D</p>
         <Aviso>{error}</Aviso>
         <label>
           Usuario
