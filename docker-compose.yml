@@ -6,10 +6,10 @@
 name: pro1
 
 services:
-  pro1-api:
+  pro1-api-prod:
     build: ./backend
     image: pro1-api:latest
-    container_name: pro1-api
+    container_name: pro1-api-prod
     restart: unless-stopped
     environment:
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/pro1_db?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC
@@ -29,10 +29,10 @@ services:
     extra_hosts: ["juanma021.duckdns.org:host-gateway"]
     networks: [pro1-net]
 
-  pro1-front:
+  pro1-front-prod:
     build: ./frontend
     image: pro1-front:latest
-    container_name: pro1-front
+    container_name: pro1-front-prod
     restart: unless-stopped
     networks: [pro1-net]
 

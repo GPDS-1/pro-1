@@ -28,8 +28,8 @@ pipeline {
         sh 'docker network create pro1-net || true'
         sh 'docker network connect pro1-net mysql || true'
         sh 'docker network connect pro1-net nginx || true'
-        sh 'docker compose build pro1-api'
-        sh 'docker compose up -d pro1-api'
+        sh 'docker compose build pro1-api-prod'
+        sh 'docker compose up -d pro1-api-prod'
         sh 'sh nginx/deploy-routes.sh'
       }
     }
@@ -49,7 +49,7 @@ pipeline {
     }
   }
   post {
-    failure { sh 'docker logs --tail 80 pro1-api || true' }
+    failure { sh 'docker logs --tail 80 pro1-api-prod || true' }
     always  { sh 'docker image prune -f || true' }
   }
 }

@@ -17,8 +17,8 @@ pipeline {
       steps {
         sh 'docker network create pro1-net || true'
         sh 'docker network connect pro1-net nginx || true'
-        sh 'docker compose build pro1-front'
-        sh 'docker compose up -d pro1-front'
+        sh 'docker compose build pro1-front-prod'
+        sh 'docker compose up -d pro1-front-prod'
         sh 'sh nginx/deploy-routes.sh'
         sh 'curl -fsS --retry 10 --retry-delay 3 --retry-all-errors -o /dev/null https://juanma021.duckdns.org/pro-1/'
       }
