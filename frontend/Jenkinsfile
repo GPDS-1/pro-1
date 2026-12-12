@@ -1,4 +1,4 @@
-// Job: pro1-frontend  ·  Script Path: frontend/Jenkinsfile
+// Job: pro1-frontend-prod · Rama: */prod · Script Path: frontend/Jenkinsfile
 pipeline {
   agent any
   options {
@@ -11,14 +11,15 @@ pipeline {
       when {
         anyOf {
           changeset 'frontend/**'
+          changeset 'docker-compose.prod.yml'
           triggeredBy 'UserIdCause'
         }
       }
       steps {
         sh 'docker network create pro1-net || true'
         sh 'docker network connect pro1-net nginx || true'
-        sh 'docker compose build pro1-front'
-        sh 'docker compose up -d pro1-front'
+        sh 'docker compose -f docker-compose.prod.yml build pro1-front-prod'
+        sh 'docker compose -f docker-compose.prod.yml up -d pro1-front-prod'
         sh 'sh nginx/deploy-routes.sh'
         sh 'curl -fsS --retry 10 --retry-delay 3 --retry-all-errors -o /dev/null https://juanma021.duckdns.org/pro-1/'
       }

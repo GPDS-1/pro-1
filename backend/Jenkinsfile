@@ -1,4 +1,4 @@
-// Job: pro1-backend  ·  Script Path: backend/Jenkinsfile
+// Job: pro1-backend-prod · Rama: */prod · Script Path: backend/Jenkinsfile
 pipeline {
   agent any
   options {
@@ -20,7 +20,7 @@ pipeline {
         anyOf {
           changeset 'backend/**'
           changeset 'nginx/**'
-          changeset 'docker-compose.yml'
+          changeset 'docker-compose.prod.yml'
           triggeredBy 'UserIdCause'
         }
       }
@@ -28,8 +28,8 @@ pipeline {
         sh 'docker network create pro1-net || true'
         sh 'docker network connect pro1-net mysql || true'
         sh 'docker network connect pro1-net nginx || true'
-        sh 'docker compose build pro1-api'
-        sh 'docker compose up -d pro1-api'
+        sh 'docker compose -f docker-compose.prod.yml build pro1-api-prod'
+        sh 'docker compose -f docker-compose.prod.yml up -d pro1-api-prod'
         sh 'sh nginx/deploy-routes.sh'
       }
     }
@@ -38,7 +38,7 @@ pipeline {
         anyOf {
           changeset 'backend/**'
           changeset 'nginx/**'
-          changeset 'docker-compose.yml'
+          changeset 'docker-compose.prod.yml'
           triggeredBy 'UserIdCause'
         }
       }

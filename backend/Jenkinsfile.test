@@ -1,4 +1,4 @@
-// Job: pro1-backend-test  ·  Rama: */test  ·  Script Path: backend/Jenkinsfile.test
+// Job: pro1-backend-test · Rama: */test · Script Path: backend/Jenkinsfile.test
 // Despliega el ambiente TEST: https://juanma021.duckdns.org/test/pro-1-api/
 pipeline {
   agent any
