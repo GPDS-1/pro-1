@@ -8,6 +8,15 @@ pipeline {
   }
   stages {
     stage('Build & Deploy TEST') {
+      // solo despliega si cambió el frontend, las rutas o el compose (o si se lanzó a mano)
+      when {
+        anyOf {
+          changeset 'frontend/**'
+          changeset 'nginx/**'
+          changeset 'docker-compose.test.yml'
+          triggeredBy 'UserIdCause'
+        }
+      }
       steps {
         sh 'docker network create pro1-net || true'
         sh 'docker network connect pro1-net nginx || true'
