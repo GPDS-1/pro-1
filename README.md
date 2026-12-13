@@ -118,3 +118,12 @@ El detalle del JSON entre sistemas está en [docs/contratos-integracion.md](docs
 | `ADMIN_USERNAME`, `ADMIN_PASSWORD` | primer gerente |
 
 En el servidor los secretos vienen de Jenkins Credentials. Ver [docs/despliegue-ec2.md](docs/despliegue-ec2.md).
+
+## Ambientes
+
+| Ambiente | Rama | URL | Contenedores | Jenkins |
+|---|---|---|---|---|
+| Producción | `prod` | https://juanma021.duckdns.org/pro-1/ | `pro1-api-prod`, `pro1-front-prod` | `pro1-backend-prod`, `pro1-frontend-prod` |
+| Pruebas | `test` | https://juanma021.duckdns.org/test/pro-1/ | `pro1-api-test`, `pro1-front-test` | `pro1-backend-test`, `pro1-frontend-test` |
+
+Los dos ambientes usan la base `pro1_db` y la red `pro1-net`. Flujo: `develop` → PR → `test` → PR → `prod`.
