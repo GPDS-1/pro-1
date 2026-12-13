@@ -1,5 +1,5 @@
 # pro-1 Cafetería — ambiente TEST (rama "test"): https://juanma021.duckdns.org/test/pro-1/
-# Base de datos PROPIA (pro1_db_test): lo que se pruebe aquí nunca toca los datos de prod.
+# Usa la MISMA base que prod (pro1_db); lo que cambia son los contenedores, la ruta y la sesión.
 # Requiere mysql y nginx levantados (infra/).
 name: pro1-test
 
@@ -10,7 +10,7 @@ services:
     container_name: pro1-api-test
     restart: unless-stopped
     environment:
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/pro1_db_test?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/pro1_db?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC
       SPRING_DATASOURCE_USERNAME: pro1
       SPRING_DATASOURCE_PASSWORD: ${DB_PASS:-}
       JAVA_TOOL_OPTIONS: -Xmx256m
