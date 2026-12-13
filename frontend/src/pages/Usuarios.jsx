@@ -3,12 +3,14 @@ import { api } from '../api/client'
 import Aviso from '../components/Aviso'
 import Badge from '../components/Badge'
 import Modal from '../components/Modal'
-import { etiqueta, fmtFecha } from '../utils'
+import { useAuth } from '../context/AuthContext'
+import { confirmarEliminar, etiqueta, fmtFecha } from '../utils'
 
 export default function Usuarios() {
   const [usuarios, setUsuarios] = useState([])
   const [form, setForm] = useState(null)
   const [error, setError] = useState('')
+  const { usuario: yo, esSuperadmin } = useAuth()
 
   const cargar = () => api.get('/usuarios').then(setUsuarios).catch((e) => setError(e.message))
   useEffect(() => { cargar() }, [])
@@ -31,18 +33,30 @@ export default function Usuarios() {
                 <td>{etiqueta(u.rol)}</td>
                 <td>{u.activo ? <Badge estado="PAGADA">Activo</Badge> : <Badge estado="CANCELADA">Inactivo</Badge>}</td>
                 <td>{fmtFecha(u.creadoEn)}</td>
-                <td><button className="btn btn-sec btn-chico" onClick={() => setForm({ ...u, password: '' })}>Editar</button></td>
+                <td className="acciones-fila">
+                  {(esSuperadmin || u.rol !== 'SUPERADMIN') && (
+                    <button className="btn btn-sec btn-chico" onClick={() => setForm({ ...u, password: '' })}>Editar</button>
+                  )}
+                  {esSuperadmin && u.username !== yo?.username && (
+                    <button
+                      className="btn btn-peligro btn-chico"
+                      onClick={async () => { if (await confirmarEliminar(api, `/usuarios/${u.id}`, u.username, setError)) cargar() }}
+                    >
+                      Eliminar
+                    </button>
+                  )}
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      {form && <FormUsuario inicial={form} onClose={() => setForm(null)} onGuardado={() => { setForm(null); cargar() }} />}
+      {form && <FormUsuario inicial={form} esSuperadmin={esSuperadmin} onClose={() => setForm(null)} onGuardado={() => { setForm(null); cargar() }} />}
     </div>
   )
 }
 
-function FormUsuario({ inicial, onClose, onGuardado }) {
+function FormUsuario({ inicial, esSuperadmin, onClose, onGuardado }) {
   const [f, setF] = useState(inicial)
   const [error, setError] = useState('')
   const guardar = async (e) => {
@@ -65,6 +79,7 @@ function FormUsuario({ inicial, onClose, onGuardado }) {
           <select value={f.rol} onChange={(e) => setF({ ...f, rol: e.target.value })}>
             <option value="CAJERO">Cajero</option>
             <option value="GERENTE">Gerente</option>
+            {esSuperadmin && <option value="SUPERADMIN">Superadmin</option>}
           </select>
         </label>
         <label>{f.id ? 'Nueva contraseña (opcional)' : 'Contraseña *'}
