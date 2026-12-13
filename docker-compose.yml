@@ -20,6 +20,7 @@ services:
       JAVA_TOOL_OPTIONS: -Xmx256m
       JWT_SECRET: ${JWT_SECRET:-}
       SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
+      SUPERADMIN_PASSWORD: ${SUPERADMIN_PASSWORD:-}
       PUBLIC_BASE_URL: https://juanma021.duckdns.org/pro-1-api
       INBOUND_API_KEY: ${INBOUND_API_KEY:-}
       TIENDA_BASE_URL: https://juanma021.duckdns.org/pro-3-api
