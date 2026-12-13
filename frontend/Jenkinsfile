@@ -11,6 +11,7 @@ pipeline {
       when {
         anyOf {
           changeset 'frontend/**'
+          changeset 'nginx/**'
           changeset 'docker-compose.yml'
           triggeredBy 'UserIdCause'
         }
