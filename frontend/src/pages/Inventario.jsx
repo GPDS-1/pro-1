@@ -4,7 +4,8 @@ import { api } from '../api/client'
 import Aviso from '../components/Aviso'
 import Badge from '../components/Badge'
 import Modal from '../components/Modal'
-import { fmtFecha, fmtNum } from '../utils'
+import { useAuth } from '../context/AuthContext'
+import { confirmarEliminar, fmtFecha, fmtNum } from '../utils'
 
 const TIPO_MOV = { ENTRADA_PEDIDO: 'Entrada (pedido)', SALIDA_VENTA: 'Salida (venta)', AJUSTE: 'Ajuste' }
 
@@ -16,6 +17,7 @@ export default function Inventario() {
   const [soloBajo, setSoloBajo] = useState(false)
   const [error, setError] = useState('')
   const navigate = useNavigate()
+  const { esSuperadmin } = useAuth()
 
   const cargar = () => {
     api.get('/insumos').then(setInsumos).catch((e) => setError(e.message))
@@ -59,6 +61,14 @@ export default function Inventario() {
                   <td className="acciones-fila">
                     <button className="btn btn-sec btn-chico" onClick={() => setAjuste({ insumo: i, cantidad: '', motivo: '' })}>Ajustar</button>
                     <button className="btn btn-sec btn-chico" onClick={() => setForm({ ...i, skuTienda: i.skuTienda ?? '' })}>Editar</button>
+                    {esSuperadmin && (
+                      <button
+                        className="btn btn-peligro btn-chico"
+                        onClick={async () => { if (await confirmarEliminar(api, `/insumos/${i.id}`, i.nombre, setError)) cargar() }}
+                      >
+                        Eliminar
+                      </button>
+                    )}
                   </td>
                 </tr>
               ))}

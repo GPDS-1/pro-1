@@ -3,7 +3,8 @@ import { api } from '../api/client'
 import Aviso from '../components/Aviso'
 import Badge from '../components/Badge'
 import Modal from '../components/Modal'
-import { fmtMoney, fmtNum } from '../utils'
+import { useAuth } from '../context/AuthContext'
+import { confirmarEliminar, fmtMoney, fmtNum } from '../utils'
 
 const NUEVO = { nombre: '', descripcion: '', categoria: '', precio: '', activo: true, receta: [] }
 
@@ -12,6 +13,7 @@ export default function Menu() {
   const [insumos, setInsumos] = useState([])
   const [editando, setEditando] = useState(null)
   const [error, setError] = useState('')
+  const { esSuperadmin } = useAuth()
 
   const cargar = () => api.get('/productos').then(setProductos).catch((e) => setError(e.message))
   useEffect(() => {
@@ -50,7 +52,17 @@ export default function Menu() {
                 </td>
                 <td className="num">{fmtMoney(p.precio)}</td>
                 <td>{p.activo ? <Badge estado="PAGADA">Activo</Badge> : <Badge estado="CANCELADA">Oculto</Badge>}</td>
-                <td><button className="btn btn-sec btn-chico" onClick={() => abrir(p)}>Editar</button></td>
+                <td className="acciones-fila">
+                  <button className="btn btn-sec btn-chico" onClick={() => abrir(p)}>Editar</button>
+                  {esSuperadmin && (
+                    <button
+                      className="btn btn-peligro btn-chico"
+                      onClick={async () => { if (await confirmarEliminar(api, `/productos/${p.id}`, p.nombre, setError)) cargar() }}
+                    >
+                      Eliminar
+                    </button>
+                  )}
+                </td>
               </tr>
             ))}
           </tbody>
