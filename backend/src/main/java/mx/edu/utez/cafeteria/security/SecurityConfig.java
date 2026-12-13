@@ -7,6 +7,8 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
+import org.springframework.security.access.hierarchicalroles.RoleHierarchy;
+import org.springframework.security.access.hierarchicalroles.RoleHierarchyImpl;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -25,6 +27,15 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @EnableMethodSecurity
 public class SecurityConfig {
 
+    /** SUPERADMIN > GERENTE > CAJERO: cada rol tiene también los permisos de los de abajo. */
+    @Bean
+    static RoleHierarchy roleHierarchy() {
+        return RoleHierarchyImpl.fromHierarchy("""
+                ROLE_SUPERADMIN > ROLE_GERENTE
+                ROLE_GERENTE > ROLE_CAJERO
+                """);
+    }
+
     @Bean
     SecurityFilterChain filterChain(HttpSecurity http, JwtAuthFilter jwtFilter, ApiKeyFilter apiKeyFilter)
             throws Exception {
@@ -40,7 +51,8 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/productos/**", "/categorias").hasAnyRole("CAJERO", "GERENTE")
                 .requestMatchers("/ventas/**").hasAnyRole("CAJERO", "GERENTE")
                 .requestMatchers("/auth/me").authenticated()
-                // Todo lo demás (menú, inventario, pedidos a Tienda, reportes, usuarios): gerente
+                // Todo lo demás (menú, inventario, pedidos a Tienda, reportes, usuarios): gerente.
+                // SUPERADMIN entra a todo por la jerarquía de roles (ver roleHierarchy).
                 .anyRequest().hasRole("GERENTE"))
             .addFilterBefore(apiKeyFilter, UsernamePasswordAuthenticationFilter.class)
             .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
