@@ -15,6 +15,15 @@ pipeline {
   }
   stages {
     stage('Build & Deploy TEST') {
+      // solo despliega si cambió el backend, las rutas o el compose (o si se lanzó a mano)
+      when {
+        anyOf {
+          changeset 'backend/**'
+          changeset 'nginx/**'
+          changeset 'docker-compose.test.yml'
+          triggeredBy 'UserIdCause'
+        }
+      }
       steps {
         sh 'docker network create pro1-net || true'
         sh 'docker network connect pro1-net mysql || true'
@@ -25,6 +34,14 @@ pipeline {
       }
     }
     stage('Health check TEST') {
+      when {
+        anyOf {
+          changeset 'backend/**'
+          changeset 'nginx/**'
+          changeset 'docker-compose.test.yml'
+          triggeredBy 'UserIdCause'
+        }
+      }
       steps {
         sh 'curl -fsS --retry 20 --retry-delay 5 --retry-all-errors https://juanma021.duckdns.org/test/pro-1-api/health'
       }
