@@ -9,6 +9,7 @@ pipeline {
     // Jenkins > Manage Jenkins > Credentials (tipo "Secret text"). Nunca en el repo.
     DB_PASS              = credentials('pro1-db-pass')
     JWT_SECRET           = credentials('pro1-jwt-secret')
+    SUPERADMIN_PASSWORD = credentials('superadmin-password') // usuario 'superadmin' (rol SUPERADMIN)
     INBOUND_API_KEY      = credentials('pro1-inbound-api-key')     // la que nos mandan Tienda y Repartidores
     TIENDA_API_KEY       = credentials('pro1-tienda-api-key')      // la que nos dio la Tienda
     REPARTIDORES_API_KEY = credentials('pro1-repartidores-api-key') // la que nos dio Repartidores
