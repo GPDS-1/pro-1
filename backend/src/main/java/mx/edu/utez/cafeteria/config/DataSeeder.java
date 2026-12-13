@@ -17,11 +17,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Datos iniciales: un gerente (siempre que no haya usuarios) y un menú de ejemplo (opcional). */
+/** Datos iniciales: un gerente (si no hay usuarios), el superadmin (si no existe) y un menú de ejemplo (opcional). */
 @Component
 public class DataSeeder implements ApplicationRunner {
     private static final Logger log = LoggerFactory.getLogger(DataSeeder.class);
@@ -32,20 +33,24 @@ public class DataSeeder implements ApplicationRunner {
     private final ProductoRepository productos;
     private final PasswordEncoder encoder;
     private final CafeteriaProperties props;
+    private final JdbcTemplate jdbc;
 
     public DataSeeder(UsuarioRepository usuarios, InsumoRepository insumos, MovimientoRepository movimientos,
-                      ProductoRepository productos, PasswordEncoder encoder, CafeteriaProperties props) {
+                      ProductoRepository productos, PasswordEncoder encoder, CafeteriaProperties props,
+                      JdbcTemplate jdbc) {
         this.usuarios = usuarios;
         this.insumos = insumos;
         this.movimientos = movimientos;
         this.productos = productos;
         this.encoder = encoder;
         this.props = props;
+        this.jdbc = jdbc;
     }
 
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
+        ampliarColumnaRol();
         if (usuarios.count() == 0) {
             usuario(props.seed().adminUsername(), "Gerente", props.seed().adminPassword(), Rol.GERENTE);
             log.warn("Se creó el usuario gerente '{}'. Cambia su contraseña.", props.seed().adminUsername());
@@ -53,9 +58,38 @@ public class DataSeeder implements ApplicationRunner {
                 usuario("cajero", "Cajero de prueba", "cajero123", Rol.CAJERO);
             }
         }
+        crearSuperadmin();
         if (props.seed().demoData() && insumos.count() == 0 && productos.count() == 0) {
             demo();
             log.info("Menú e inventario de ejemplo cargados");
+        }
+    }
+
+    /**
+     * Las bases creadas antes guardaron "rol" como ENUM('CAJERO','GERENTE'), donde SUPERADMIN no cabe.
+     * Se cambia a VARCHAR una sola vez; si ya es VARCHAR no hace nada.
+     */
+    private void ampliarColumnaRol() {
+        List<String> tipo = jdbc.queryForList(
+                "SELECT data_type FROM information_schema.columns WHERE table_schema = DATABASE() "
+                        + "AND table_name = 'usuarios' AND column_name = 'rol'", String.class);
+        if (!tipo.isEmpty() && tipo.get(0).equalsIgnoreCase("enum")) {
+            jdbc.execute("ALTER TABLE usuarios MODIFY COLUMN rol VARCHAR(20) NOT NULL");
+            log.info("Columna usuarios.rol cambiada a VARCHAR(20)");
+        }
+    }
+
+    /** Crea el superadmin si hay contraseña configurada y todavía no existe. */
+    private void crearSuperadmin() {
+        String username = props.seed().superadminUsername();
+        String password = props.seed().superadminPassword();
+        if (password == null || password.isBlank()) {
+            log.warn("SUPERADMIN_PASSWORD vacío: no se crea el usuario superadmin");
+            return;
+        }
+        if (!usuarios.existsByUsername(username)) {
+            usuario(username, "Super administrador", password, Rol.SUPERADMIN);
+            log.info("Se creó el usuario superadmin '{}'", username);
         }
     }
 
