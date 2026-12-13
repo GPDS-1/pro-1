@@ -77,7 +77,7 @@ export default function PuntoVenta() {
     <div className="pos">
       <section className="pos-catalogo">
         <header className="pagina-cabecera">
-          <h1>Punto de venta</h1>
+          <h1>Punto de venta v1</h1>
           <input className="buscar" placeholder="Buscar producto…" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} />
         </header>
         <div className="chips">
