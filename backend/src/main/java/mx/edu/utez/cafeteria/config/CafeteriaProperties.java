@@ -7,7 +7,8 @@ public record CafeteriaProperties(Jwt jwt, Seed seed, Integracion integracion) {
 
     public record Jwt(String secret, long expirationMinutes) {}
 
-    public record Seed(String adminUsername, String adminPassword, boolean demoData) {}
+    public record Seed(String adminUsername, String adminPassword, boolean demoData,
+                       String superadminUsername, String superadminPassword) {}
 
     public record Integracion(
             String publicBaseUrl,
