@@ -1,5 +1,5 @@
 #!/bin/bash
-# Una base y un usuario por proyecto. Corre solo cuando el volumen mysql-data está vacío.
+# Una base y un usuario por proyecto (prod y test comparten la base). Corre solo cuando el volumen mysql-data está vacío.
 # Las contraseñas vienen de infra/.env (no del repo).
 set -euo pipefail
 

@@ -1,4 +1,6 @@
-# pro-1 Cafetería. Requiere la infra compartida (infra/) levantada: contenedores mysql y nginx.
+# pro-1 Cafetería — ambiente PROD (rama "prod"): https://juanma021.duckdns.org/pro-1/
+# El ambiente TEST está en docker-compose.test.yml (rama "test"): /test/pro-1/
+# Requiere la infra compartida (infra/) levantada: contenedores mysql y nginx.
 # "name" fija el proyecto: los jobs de Jenkins corren en carpetas distintas y sin esto
 # cada uno crearía su propio proyecto de compose.
 # Las variables usan ":-" (no ":?") porque el job del frontend también lee este archivo

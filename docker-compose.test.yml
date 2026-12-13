@@ -1,4 +1,6 @@
-# pro-1 Cafetería — ambiente TEST (rama "test"). Requiere mysql y nginx levantados.
+# pro-1 Cafetería — ambiente TEST (rama "test"): https://juanma021.duckdns.org/test/pro-1/
+# Usa la MISMA base que prod (pro1_db); lo que cambia son los contenedores, la ruta y la sesión.
+# Requiere mysql y nginx levantados (infra/).
 name: pro1-test
 
 services:
@@ -29,6 +31,7 @@ services:
       args:
         VITE_BASE: /test/pro-1/
         VITE_API_BASE: /test/pro-1-api
+        VITE_TOKEN_KEY: pro1.token.test
     image: pro1-front:test
     container_name: pro1-front-test
     restart: unless-stopped
