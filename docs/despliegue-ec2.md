@@ -76,8 +76,13 @@ Crea dos jobs de tipo **Pipeline → Pipeline script from SCM**:
 
 | Job | Repo | Script Path |
 |---|---|---|
-| `pro1-backend` | `https://github.com/GPDS-1/pro-1.git` (rama `main`) | `backend/Jenkinsfile` |
-| `pro1-frontend` | el mismo | `frontend/Jenkinsfile` |
+| `pro1-backend-prod` | `https://github.com/GPDS-1/pro-1.git` (rama `prod`) | `backend/Jenkinsfile` |
+| `pro1-frontend-prod` | el mismo | `frontend/Jenkinsfile` |
+
+Los jobs de pruebas usan la rama `test` y los scripts `backend/Jenkinsfile.test`
+y `frontend/Jenkinsfile.test`. Los jobs de producción usan
+`docker-compose.prod.yml`; test y prod conservan contenedores separados y usan
+la instancia MySQL compartida.
 
 En ambos activa *GitHub hook trigger for GITScm polling*. En GitHub, ve a *Settings → Webhooks* y agrega `https://juanma021.duckdns.org/jenkins/github-webhook/` (content type `application/json`).
 
