@@ -34,6 +34,9 @@ cafeteria:
     admin-username: ${ADMIN_USERNAME:gerente}
     admin-password: ${ADMIN_PASSWORD:gerente123}
     demo-data: ${SEED_DEMO_DATA:true}
+    # Superadmin: se crea si no existe. La contraseña viene de la credencial de Jenkins "superadmin-password".
+    superadmin-username: ${SUPERADMIN_USERNAME:superadmin}
+    superadmin-password: ${SUPERADMIN_PASSWORD:}
   integracion:
     # URL pública de esta API: se manda como callbackUrl a Tienda y Repartidores.
     public-base-url: ${PUBLIC_BASE_URL:https://juanma021.duckdns.org/pro-1-api}
