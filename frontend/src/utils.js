@@ -40,5 +40,18 @@ export const ETIQUETAS = {
   TRANSFERENCIA: 'Transferencia',
   GERENTE: 'Gerente',
   CAJERO: 'Cajero',
+  SUPERADMIN: 'Superadmin',
 }
 export const etiqueta = (k) => ETIQUETAS[k] ?? k
+
+/** Pide confirmación y elimina. Devuelve true si se eliminó. */
+export async function confirmarEliminar(api, ruta, nombre, setError) {
+  if (!window.confirm(`¿Eliminar "${nombre}"? Esta acción no se puede deshacer.`)) return false
+  try {
+    await api.del(ruta)
+    return true
+  } catch (e) {
+    setError(e.message)
+    return false
+  }
+}

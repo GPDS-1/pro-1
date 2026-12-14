@@ -9,11 +9,13 @@ import java.util.Set;
 import mx.edu.utez.cafeteria.common.ApiException;
 import mx.edu.utez.cafeteria.insumo.Insumo;
 import mx.edu.utez.cafeteria.insumo.InsumoRepository;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
-/** Menú. GET: cajero y gerente. Escritura: gerente. */
+/** Menú. GET: cajero y gerente. Escritura: gerente. Eliminar: superadmin. */
 @RestController
 public class ProductoController {
     private final ProductoRepository repo;
@@ -73,6 +75,21 @@ public class ProductoController {
         repo.flush();
         aplicar(p, req);
         return p;
+    }
+
+    /** Elimina el producto y su receta. Las ventas pasadas guardan su propio nombre y precio. */
+    @DeleteMapping("/productos/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PreAuthorize("hasRole('SUPERADMIN')")
+    @Transactional
+    public void eliminar(@PathVariable Long id) {
+        Producto p = repo.findById(id).orElseThrow(() -> ApiException.notFound("Producto"));
+        try {
+            repo.delete(p);
+            repo.flush();
+        } catch (DataIntegrityViolationException e) {
+            throw ApiException.conflict("El producto tiene registros asociados; ocúltalo en lugar de eliminarlo");
+        }
     }
 
     private void aplicar(Producto p, ProductoRequest req) {

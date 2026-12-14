@@ -9,6 +9,7 @@ pipeline {
   environment {
     DB_PASS              = credentials('pro1-db-pass')
     JWT_SECRET           = credentials('pro1-jwt-secret')
+    SUPERADMIN_PASSWORD = credentials('superadmin-password') // usuario 'superadmin' (rol SUPERADMIN)
     INBOUND_API_KEY      = credentials('pro1-inbound-api-key')
     TIENDA_API_KEY       = credentials('pro1-tienda-api-key')
     REPARTIDORES_API_KEY = credentials('pro1-repartidores-api-key')

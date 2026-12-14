@@ -5,7 +5,9 @@ import jakarta.validation.constraints.*;
 import java.math.BigDecimal;
 import java.util.List;
 import mx.edu.utez.cafeteria.common.ApiException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
@@ -95,6 +97,25 @@ public class InsumoController {
             throw ApiException.badRequest("La cantidad no puede ser cero");
         }
         return inventario.mover(id, TipoMovimiento.AJUSTE, req.cantidad(), req.motivo(), auth.getName(), false);
+    }
+
+    /**
+     * Elimina un insumo junto con su historial de movimientos. Si está en una receta o en un
+     * pedido a la Tienda no se puede borrar: hay que desactivarlo.
+     */
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PreAuthorize("hasRole('SUPERADMIN')")
+    @Transactional
+    public void eliminar(@PathVariable Long id) {
+        Insumo i = repo.findById(id).orElseThrow(() -> ApiException.notFound("Insumo"));
+        try {
+            movimientos.deleteByInsumoId(id);
+            repo.delete(i);
+            repo.flush();
+        } catch (DataIntegrityViolationException e) {
+            throw ApiException.conflict("El insumo se usa en recetas o pedidos; desactívalo en lugar de eliminarlo");
+        }
     }
 
     private static String blankToNull(String s) {

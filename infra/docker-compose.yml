@@ -1,12 +1,15 @@
 # Infra COMPARTIDA de los 3 proyectos (nginx + mysql + certbot). Vive solo en este repo
 # y se levanta UNA vez a mano en el EC2:  cd infra && docker compose up -d
-# Crea las redes pro1-net, pro2-net y pro3-net.
+# Crea la red pro1-net, donde viven nginx, mysql y los contenedores de los 3 proyectos.
 name: infra
 
 services:
   mysql:
     image: mysql:8.0
     container_name: mysql
+    # Único puerto de base de datos permitido por la rúbrica. En el Security Group de AWS
+    # se abre solo para IPs conocidas, nunca para 0.0.0.0/0.
+    ports: ["3306:3306"]
     restart: unless-stopped
     env_file: .env
     environment:
@@ -18,7 +21,7 @@ services:
       - ./mysql/init.sh:/docker-entrypoint-initdb.d/init.sh:ro
     # MySQL comparte la RAM con 3 backends: limitar su memoria
     command: ["--performance-schema=OFF", "--innodb-buffer-pool-size=128M"]
-    networks: [pro1-net, pro2-net, pro3-net]
+    networks: [pro1-net]
 
   nginx:
     image: nginx:1.27-alpine
@@ -32,7 +35,7 @@ services:
       - ./certbot/conf:/etc/letsencrypt:ro
       - ./certbot/www:/var/www/certbot:ro
     extra_hosts: ["host.docker.internal:host-gateway"]
-    networks: [pro1-net, pro2-net, pro3-net]
+    networks: [pro1-net]
 
   certbot:
     image: certbot/certbot:latest
@@ -49,5 +52,3 @@ volumes:
 
 networks:
   pro1-net: { name: pro1-net }
-  pro2-net: { name: pro2-net }
-  pro3-net: { name: pro3-net }
